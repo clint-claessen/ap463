@@ -1,0 +1,49 @@
+\begin{table}[!h]
+\begin{center}
+  \caption{OLS Regressions of Populism and Personalization with $\beta$-standardized coefficients}
+  \label{table:robust_regression_results_betastd}
+  \vspace{-.1cm}
+  \resizebox{0.74\textwidth}{!}{%
+    \begin{tabular}{l c c}
+      \\[-1.8ex]
+      \toprule
+      \\[-1.8ex]
+      & \multicolumn{2}{c}{\textit{Dependent Variable:}} \\
+      \cline{2-3}
+      \\[-1.8ex]
+      & Populism & Personalization \\
+ & Model 2 (std) & Model 5 (std) \\
+      \midrule \\[-1.8ex]
+Personalization         & $0.26^{**}$  &              \\
+                        & $(0.09)$     &              \\
+Populism                &              & $0.26^{**}$  \\
+                        &              & $(0.06)$     \\
+Cultural Left-Right     & $0.10$       & $0.13$       \\
+                        & $(0.12)$     & $(0.11)$     \\
+Economic Left-Right     & $-0.05$      & $0.07$       \\
+                        & $(0.14)$     & $(0.09)$     \\
+Seat Share              & $0.01^{*}$   & $0.01^{***}$ \\
+                        & $(0.00)$     & $(0.00)$     \\
+Total Pop. Seat Share   & $0.00$       & $0.00$       \\
+                        & $(0.00)$     & $(0.00)$     \\
+Populists in Government & $0.02$       & $0.06$       \\
+                        & $(0.05)$     & $(0.07)$     \\
+Party in Government     & $-0.12^{**}$ & $0.01$       \\
+                        & $(0.04)$     & $(0.03)$     \\
+(Intercept)             & $0.49$       & $1.29^{***}$ \\
+                        & $(0.30)$     & $(0.20)$     \\
+      \midrule
+Party FEs               & yes          & yes          \\
+Country FEs             & no           & no           \\
+Election-year FEs       & no           & no           \\
+N                       & $1493$       & $1493$       \\
+AIC                     & $1860.7$    & $1884.8$    \\
+R$^2$                   & $0.91$       & $0.87$       \\
+      \bottomrule
+\multicolumn{3}{l}{\scriptsize{$^{***}$p $<$ .001;$^{**}$p $<$ .01; $^{*}$p $<$ .05; $^{+}$p $<$ .1; Personalization and Populism coefficients}}\\
+\multicolumn{3}{l}{\scriptsize{standardized by within-party SDs (other rows rescaled by the same factor);}}\\
+\multicolumn{3}{l}{\scriptsize{Robust standard errors clustered by party (CR2)}}\\
+    \end{tabular}%
+}
+\end{center}
+\end{table}

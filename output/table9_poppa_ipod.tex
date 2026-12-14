@@ -1,0 +1,49 @@
+\begin{table}[!h]
+\begin{center}
+  \caption{OLS Regressions of Personalism, Personalization, and Populism with POPPA or IPOD variables}
+  \label{table:robust_regression_results_poppa_ipod}
+  \vspace{-.1cm}
+  \resizebox{0.85\textwidth}{!}{%
+    \begin{tabular}{l c c c c c c}
+      \\[-1.8ex]
+      \toprule
+      \\[-1.8ex]
+      & \multicolumn{6}{c}{\textit{Dependent Variable: Populist Rhetoric}} \\
+      \cline{2-7}
+      \\[-1.8ex]
+      & POPPA & POPPA & IPOD & IPOD & IPOD & IPOD \\
+ & Model 1 & Model 2 & Model 3 & Model 4 & Model 5 & Model 6 \\
+      \midrule \\[-1.8ex]
+Personalism             & $0.69^{***}$ & $0.47^{***}$  & $0.67$    & $0.63$       &           &           \\
+                        & $(0.14)$     & $(0.11)$      & $(0.42)$  & $(0.42)$     &           &           \\
+Personalization         &              &               &           &              & $-0.06$   & $-0.08$   \\
+                        &              &               &           &              & $(0.06)$  & $(0.08)$  \\
+Cultural Left-Right     &              & $0.59^{***}$  &           & $0.59^{***}$ &           & $0.01$    \\
+                        &              & $(0.09)$      &           & $(0.15)$     &           & $(0.02)$  \\
+Economic Left-Right     &              & $-0.54^{***}$ &           & $-0.26^{*}$  &           & $0.00$    \\
+                        &              & $(0.05)$      &           & $(0.10)$     &           & $(0.02)$  \\
+Seat Share              &              & $-0.02$       &           & $-0.02^{**}$ &           & $0.00$    \\
+                        &              & $(0.01)$      &           & $(0.01)$     &           & $(0.00)$  \\
+Total Pop. Seat Share   &              & $-0.10^{***}$ &           & $-0.06^{+}$  &           & $0.00$    \\
+                        &              & $(0.03)$      &           & $(0.03)$     &           & $(0.00)$  \\
+Populists in Government &              & $-0.17$       &           & $0.66^{+}$   &           &           \\
+                        &              & $(0.83)$      &           & $(0.34)$     &           &           \\
+Party in Government     &              & $-0.18$       &           & $-0.04$      &           & $-0.04$   \\
+                        &              & $(0.29)$      &           & $(0.12)$     &           & $(0.04)$  \\
+(Intercept)             & $0.95$       & $5.90^{***}$  & $0.23$    & $0.05$       & $-0.00$   & $-0.02$   \\
+                        & $(1.04)$     & $(0.92)$      & $(0.41)$  & $(0.55)$     & $(0.00)$  & $(0.04)$  \\
+      \midrule
+Party FEs               & no           & no            & no        & no           & yes       & yes       \\
+Country FEs             & yes          & yes           & yes       & yes          & no        & no        \\
+Election-year FEs       & no           & no            & yes       & yes          & no        & no        \\
+Observations            & $93$         & $91$          & $449$     & $448$        & $169$     & $169$     \\
+AIC                     & $406.7$     & $302.2$      & $1241.2$ & $1073.4$    & $-283.7$ & $-286.8$ \\
+R$^2$                   & $0.39$       & $0.82$        & $0.26$    & $0.51$       & $0.99$    & $0.99$    \\
+      \bottomrule
+\multicolumn{7}{l}{\scriptsize{$^{***}$p $<$ .001;$^{**}$p $<$ .01; $^{*}$p $<$ .05; $^{+}$p $<$ .1; HC2 robust standard errors in Models 1-2;}}\\
+\multicolumn{7}{l}{\scriptsize{robust standard errors clustered by party (CR2) in Models 3-6;}}\\
+\multicolumn{7}{l}{\scriptsize{Models 5-6 constrained to parties with $>$ 1 sd change between min and max personalization.}}\\
+    \end{tabular}%
+}
+\end{center}
+\end{table}

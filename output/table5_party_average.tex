@@ -1,0 +1,46 @@
+\begin{table}[!h]
+\begin{center}
+  \caption{OLS Regressions of Personalism and Populism: Party-Year and Party-Average Models}
+  \label{table:regression_results_robust_average}
+  \vspace{-.1cm}
+  \resizebox{0.74\textwidth}{!}{%
+    \begin{tabular}{l c c c c}
+      \\[-1.8ex]
+      \toprule
+      \\[-1.8ex]
+      & \multicolumn{4}{c}{\textit{Dependent Variable: Populism (Goertz Index)}} \\
+      \cline{2-5}
+      \\[-1.8ex]
+      & party-year & party-year & party average & party average \\
+ & Model 1 & Model 2 & Model 3 & Model 4 \\
+      \midrule \\[-1.8ex]
+Personalism             & $0.52^{***}$ & $0.43^{***}$  & $0.61^{***}$ & $0.47^{***}$  \\
+                        & $(0.10)$     & $(0.07)$      & $(0.08)$     & $(0.07)$      \\
+Cultural Left-Right     &              & $0.67^{***}$  &              & $0.82^{***}$  \\
+                        &              & $(0.09)$      &              & $(0.10)$      \\
+Economic Left-Right     &              & $-0.28^{***}$ &              & $-0.37^{***}$ \\
+                        &              & $(0.06)$      &              & $(0.06)$      \\
+Seat Share              &              & $-0.02^{***}$ &              & $-0.02^{***}$ \\
+                        &              & $(0.00)$      &              & $(0.00)$      \\
+Total Pop. Seat Share   &              & $-0.04^{***}$ &              & $-0.03^{*}$   \\
+                        &              & $(0.01)$      &              & $(0.01)$      \\
+Populists in Government &              & $0.07$        &              & $0.37$        \\
+                        &              & $(0.14)$      &              & $(0.48)$      \\
+Party in Government     &              & $-0.27^{***}$ &              & $-0.55^{**}$  \\
+                        &              & $(0.07)$      &              & $(0.20)$      \\
+(Intercept)             & $-0.26$      & $-0.24$       & $0.46$       & $0.86^{**}$   \\
+                        & $(0.32)$     & $(0.32)$      & $(0.32)$     & $(0.27)$      \\
+      \midrule
+Party FEs               & no           & no            & no           & no            \\
+Country FEs             & yes          & yes           & yes          & yes           \\
+Election-year FEs       & yes          & yes           & no           & no            \\
+Observations            & $1727$       & $1699$        & $367$        & $361$         \\
+AIC                     & $5630.8$    & $4948.3$     & $1303.7$    & $1164.7$     \\
+R$^2$                   & $0.27$       & $0.48$        & $0.29$       & $0.51$        \\
+      \bottomrule
+\multicolumn{5}{l}{\scriptsize{$^{***}$p $<$ .001;$^{**}$p $<$ .01; $^{*}$p $<$ .05; $^{+}$p $<$ .1; Robust standard errors clustered by party (CR2) in}}\\
+\multicolumn{5}{l}{\scriptsize{Models 1 and 2, HC2 robust standard errors in Models 3 and 4}}\\
+    \end{tabular}%
+}
+\end{center}
+\end{table}

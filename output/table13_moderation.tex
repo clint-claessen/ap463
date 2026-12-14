@@ -1,0 +1,58 @@
+\begin{table}[!h]
+\begin{center}
+  \caption{OLS Regressions of Populism with Interactions between Personalism or Personalization and Cultural Right-Wing Position}
+  \label{table:moderation}
+  \vspace{-.1cm}
+  \resizebox{0.86\textwidth}{!}{%
+    \begin{tabular}{l c c c c}
+      \\[-1.8ex]
+      \toprule
+      \\[-1.8ex]
+      & \multicolumn{4}{c}{\textit{Dependent Variable: Populism (Goertz Index)}} \\
+      \cline{2-5}
+      \\[-1.8ex]
+ & Model 1 & Model 2 & Model 3 & Model 4 \\
+      \midrule \\[-1.8ex]
+Personalism                                  & $0.32^{***}$ & $0.34^{***}$ &  &  \\
+                                             & $(0.07)$ & $(0.07)$ &  &  \\
+Cultural Right                               & $0.90^{*}$ &  &  &  \\
+                                             & $(0.42)$ &  &  &  \\
+Personalism $\times$ Cultural Right         & $0.28^{+}$ &  &  &  \\
+                                             & $(0.16)$ &  &  &  \\
+Personalism $\times$ Cultural Left-Right    &  & $0.17^{**}$ &  &  \\
+                                             &  & $(0.06)$ &  &  \\
+Personalization                              &  &  & $0.13$ & $0.22^{*}$ \\
+                                             &  &  & $(0.08)$ & $(0.09)$ \\
+Personalization $\times$ Cultural Right     &  &  & $0.58^{*}$ &  \\
+                                             &  &  & $(0.20)$ &  \\
+Personalization $\times$ Cultural Left-Right &  &  &  & $0.14$ \\
+                                             &  &  &  & $(0.10)$ \\
+Cultural Left-Right                          & $0.32^{**}$ & $0.49^{***}$ & $0.07$ & $-0.06$ \\
+                                             & $(0.10)$ & $(0.12)$ & $(0.11)$ & $(0.07)$ \\
+Economic Left-Right                          & $-0.25^{***}$ & $-0.27^{***}$ & $-0.07$ & $-0.06$ \\
+                                             & $(0.06)$ & $(0.06)$ & $(0.12)$ & $(0.13)$ \\
+Seat Share                                   & $-0.01^{***}$ & $-0.02^{***}$ & $0.01^{*}$ & $0.01^{*}$ \\
+                                             & $(0.00)$ & $(0.00)$ & $(0.00)$ & $(0.00)$ \\
+Total Pop. Seat Share                        & $-0.03^{***}$ & $-0.03^{***}$ & $0.00$ & $-0.00$ \\
+                                             & $(0.00)$ & $(0.01)$ & $(0.00)$ & $(0.00)$ \\
+Populists in Government                      & $0.10$ & $0.06$ & $0.03$ & $0.02$ \\
+                                             & $(0.13)$ & $(0.15)$ & $(0.04)$ & $(0.05)$ \\
+Party in Government                          & $-0.20^{**}$ & $-0.24^{**}$ & $-0.11^{**}$ & $-0.11^{**}$ \\
+                                             & $(0.07)$ & $(0.08)$ & $(0.04)$ & $(0.04)$ \\
+(Intercept)                                  & $-0.22$ & $-0.13$ & $0.66^{*}$ & $0.52^{+}$ \\
+                                             & $(0.27)$ & $(0.31)$ & $(0.29)$ & $(0.29)$ \\
+      \midrule
+Party FEs & no & no & yes & yes \\
+Country FEs & yes & yes & no & no \\
+Election-year FEs & yes & yes & no & no \\
+N & $1699$ & $1699$ & $1493$ & $1493$ \\
+AIC & $4732.0$ & $4902.5$ & $1757.9$ & $1822.3$ \\
+R$^2$ & $0.55$ & $0.50$ & $0.91$ & $0.91$ \\
+      \bottomrule
+\multicolumn{5}{l}{\scriptsize{$^{***}$p $<$ .001;$^{**}$p $<$ .01; $^{*}$p $<$ .05; $^{+}$p $<$ .1; Robust standard errors clustered by party (CR2);}}\\
+\multicolumn{5}{l}{\scriptsize{Cultural Right: parties with an average cultural left-right score above 1 (as in Figure 1); its main}}\\
+\multicolumn{5}{l}{\scriptsize{effect is absorbed by the party fixed effects in Model 3.}}\\
+    \end{tabular}%
+}
+\end{center}
+\end{table}

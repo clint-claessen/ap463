@@ -1,0 +1,51 @@
+\begin{table}[!h]
+\begin{center}
+  \caption{OLS Regressions of Populism and Personalization including lagged variables}
+  \label{table:robust_regression_results_lags}
+  \vspace{-.1cm}
+  \resizebox{1\textwidth}{!}{%
+    \begin{tabular}{l c c c c c c}
+      \\[-1.8ex]
+      \toprule
+      \\[-1.8ex]
+      & \multicolumn{6}{c}{\textit{Dependent Variable:}} \\
+      \cline{2-7}
+      \\[-1.8ex]
+      & Populism & Populism & Populism & Personalization & Personalization & Personalization \\
+ & Model 1 & Model 2 & Model 3 & Model 4 & Model 5 & Model 6 \\
+      \midrule \\[-1.8ex]
+Personalization         & $0.29^{**}$  & $0.26^{**}$  & $0.20^{**}$  &              &              &              \\
+                        & $(0.10)$     & $(0.09)$     & $(0.06)$     &              &              &              \\
+Personalization (lag)   &              &              & $0.07$       &              &              &              \\
+                        &              &              & $(0.07)$     &              &              &              \\
+Populism                &              &              &              & $0.29^{***}$ & $0.26^{**}$  & $0.23^{***}$ \\
+                        &              &              &              & $(0.06)$     & $(0.06)$     & $(0.06)$     \\
+Populism (lag)          &              &              &              &              &              & $0.05$       \\
+                        &              &              &              &              &              & $(0.07)$     \\
+Cultural Left-Right     &              & $0.10$       & $0.09$       &              & $0.13$       & $0.15$       \\
+                        &              & $(0.12)$     & $(0.12)$     &              & $(0.12)$     & $(0.12)$     \\
+Economic Left-Right     &              & $-0.05$      & $-0.04$      &              & $0.07$       & $0.05$       \\
+                        &              & $(0.13)$     & $(0.13)$     &              & $(0.10)$     & $(0.10)$     \\
+Seat Share              &              & $0.01^{*}$   & $0.01^{*}$   &              & $0.01^{***}$ & $0.01^{***}$ \\
+                        &              & $(0.00)$     & $(0.00)$     &              & $(0.00)$     & $(0.00)$     \\
+Total Pop. Seat Share   &              & $0.00$       & $0.00$       &              & $0.00$       & $0.00$       \\
+                        &              & $(0.00)$     & $(0.00)$     &              & $(0.00)$     & $(0.00)$     \\
+Populists in Government &              & $0.02$       & $-0.00$      &              & $0.06$       & $0.09$       \\
+                        &              & $(0.05)$     & $(0.05)$     &              & $(0.07)$     & $(0.08)$     \\
+Party in Government     &              & $-0.12^{**}$ & $-0.12^{**}$ &              & $0.01$       & $0.01$       \\
+                        &              & $(0.04)$     & $(0.04)$     &              & $(0.03)$     & $(0.03)$     \\
+(Intercept)             & $0.61^{***}$ & $0.48$       & $0.41$       & $1.32^{***}$ & $1.32^{***}$ & $1.27^{***}$ \\
+                        & $(0.16)$     & $(0.30)$     & $(0.29)$     & $(0.06)$     & $(0.20)$     & $(0.21)$     \\
+      \midrule
+Party FEs               & yes          & yes          & yes          & yes          & yes          & yes          \\
+Country FEs             & no           & no           & no           & no           & no           & no           \\
+Election-year FEs       & no           & no           & no           & no           & no           & no           \\
+Observations            & $1513$       & $1493$       & $1298$       & $1513$       & $1493$       & $1298$       \\
+AIC                     & $1990.9$    & $1860.7$    & $1520.5$    & $1967.2$    & $1884.8$    & $1678.8$    \\
+R$^2$                   & $0.90$       & $0.91$       & $0.92$       & $0.86$       & $0.87$       & $0.87$       \\
+      \bottomrule
+\multicolumn{7}{l}{\scriptsize{$^{***}$p $<$ .001;$^{**}$p $<$ .01; $^{*}$p $<$ .05; $^{+}$p $<$ .1; Robust standard errors clustered by party (CR2)}}\\
+    \end{tabular}%
+}
+\end{center}
+\end{table}

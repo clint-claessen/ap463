@@ -1,0 +1,52 @@
+\begin{table}[!h]
+\begin{center}
+  \caption{OLS Regressions of Personalism and Populism with Standard Errors Clustered by Country}
+  \label{table:robust_country_cluster}
+  \vspace{-.1cm}
+  \resizebox{0.74\textwidth}{!}{%
+    \begin{tabular}{l c c}
+      \\[-1.8ex]
+      \toprule
+      \\[-1.8ex]
+      & \multicolumn{2}{c}{\textit{Dependent Variable: Populism (Goertz Index)}} \\
+      \cline{2-3}
+      \\[-1.8ex]
+ & Model 1 & Model 2 \\
+      \midrule \\[-1.8ex]
+Personalism 1           & $0.18$       & $0.24^{+}$    \\
+                        & $(0.17)$     & $(0.13)$      \\
+Personalism 2           & $0.68^{*}$   & $0.64^{**}$   \\
+                        & $(0.30)$     & $(0.22)$      \\
+Personalism 3           & $1.46^{***}$ & $1.19^{***}$  \\
+                        & $(0.34)$     & $(0.26)$      \\
+Personalism 4$^{\dag}$  & $2.60^{***}$ & $2.07^{***}$  \\
+                        & $(0.54)$     & $(0.36)$      \\
+Cultural Left-Right     &              & $0.67^{***}$  \\
+                        &              & $(0.07)$      \\
+Economic Left-Right     &              & $-0.28^{***}$ \\
+                        &              & $(0.07)$      \\
+Seat Share              &              & $-0.02^{***}$ \\
+                        &              & $(0.00)$      \\
+Total Pop. Seat Share   &              & $-0.03^{***}$ \\
+                        &              & $(0.01)$      \\
+Populists in Government &              & $0.04$        \\
+                        &              & $(0.15)$      \\
+Party in Government     &              & $-0.26^{**}$  \\
+                        &              & $(0.08)$      \\
+(Intercept)             & $-0.13$      & $-0.19$       \\
+                        & $(0.17)$     & $(0.28)$      \\
+      \midrule
+Party FEs               & no           & no            \\
+Country FEs             & yes          & yes           \\
+Election-year FEs       & yes          & yes           \\
+N                       & $1727$       & $1699$        \\
+AIC                     & $5590.5$    & $4931.7$     \\
+R$^2$                   & $0.29$       & $0.49$        \\
+      \bottomrule
+\multicolumn{3}{l}{\scriptsize{$^{***}$p $<$ .001;$^{**}$p $<$ .01; $^{*}$p $<$ .05; $^{+}$p $<$ .1;}}\\
+\multicolumn{3}{l}{\scriptsize{Robust standard errors clustered by country (CR2, 30 clusters);}}\\
+\multicolumn{3}{l}{\scriptsize{$\dag$: Personalism 0 is the reference category and 4 are personal parties.}}\\
+    \end{tabular}%
+}
+\end{center}
+\end{table}

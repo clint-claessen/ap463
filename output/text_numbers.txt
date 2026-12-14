@@ -1,0 +1,80 @@
+
+==== Sample ====
+Party-years 1790, parties 398, countries 30, years 1975-2019  | text: 398 parties, 30 parliamentary democracies, 1975-2019
+Parties in model 1 / model 2 / models 3-4: 367 / 361 / 199 / 199  | text: 367 (361 with all controls); 199
+Party clusters in models 1 / 2: 367 / 361
+
+==== Descriptive results (Figure 1, Figures 2 and A1) ====
+Party-average r(personalism, populism), n = 364            0.330  CI 0.24 to 0.42  p = 0.0000   | text: 0.33 (n = 364 parties; CI 0.24 to 0.42; p<0.001) 
+  Figure 1 facet Economic Left (n = 56)                    0.258  CI -0.01 to 0.49  p = 0.0553 
+  Figure 1 facet Center (n = 247)                          0.259  CI 0.14 to 0.37  p = 0.0000 
+  Figure 1 facet Cultural Right (n = 61)                   0.446  CI 0.22 to 0.63  p = 0.0003   | text: 0.45 (CI 0.22 to 0.63; p<0.001) 
+  Personal parties (average personalism = 4) on the economic left: 0
+Parties with >= 2 entries: 244; vary in both between first and last entry: 19 (increase 10, decrease 9)  | text: 244; 19
+Within-party r, Economic Left (N = 290, parties = 57)      0.272  CI 0.15 to 0.39  p = 0.0000   | text: 0.27 
+Within-party r, Center (N = 1186, parties = 246)           0.100  CI 0.04 to 0.16  p = 0.0021   | text: 0.10 
+Within-party r, Cultural Right (N = 251, parties = 64)     0.516  CI 0.40 to 0.61  p = 0.0000   | text: 0.52 (CI 0.40 to 0.61; p<0.001) 
+Figure A1 facet r (displayed parties): Center 0.67, Cultural Right 0.58, Economic Left 0.61  | text: r = 0.58 to 0.67
+Personal-party observations by Figure 1 group and populism > 0 (claim: no culturally right-wing personal party without populism):
+                populist
+group            FALSE TRUE
+  Center            14   12
+  Cultural Right     0   32
+
+==== Empirical analysis (Table 2; CR2 clustered by party) ====
+Model 2, personalism 3 vs 0                                1.192  CI 0.68 to 1.70  p = 0.0000   | text: 1.19 (CI 0.68 to 1.70; p<0.001) 
+Model 2, personalism 1 vs 0                                0.241  CI -0.01 to 0.49  p = 0.0597   | text: 0.24 (CI -0.01 to 0.49; p<0.1) 
+Model 2, personal party vs 0                               2.069  CI 1.43 to 2.71  p = 0.0000   | text: 2.07 (CI 1.43 to 2.71; p<0.001) 
+Model 4, personalization 2 vs 0                            0.320  CI -0.02 to 0.66  p = 0.0612   | text: 0.32 (CI -0.02 to 0.66; p<0.1) 
+Model 4, personal party vs 0                               1.337  CI 0.23 to 2.45  p = 0.0252   | text: 1.34 (CI 0.23 to 2.45; p<0.05) 
+
+Average adjusted predictions (Figure 3)
+Model 2, personalism 0 (CR2 by party)                      0.331  CI 0.13 to 0.53   | text: 0.33 (CI 0.13 to 0.53) 
+Model 2, personal party (CR2 by party)                     2.399  CI 1.85 to 2.95   | text: 2.40 (CI 1.85 to 2.95) 
+Model 4, personal party (CR2)                              1.800  CI 0.95 to 2.65   | text: 1.80 (CI 0.95 to 2.65) 
+Model 4, personal party minus level 0                      1.337   | text: 1.34 
+
+Within-party models with time effects (footnote)
+Model 4 + election-year FE, personalization 2              0.324  CI 0.01 to 0.64  p = 0.0420 
+Model 4 + election-year FE, personalization 3              0.844  CI 0.29 to 1.40  p = 0.0039   | text: 0.84, p<0.01 
+Model 4 + election-year FE, personalization 4              1.264  CI 0.22 to 2.31  p = 0.0241   | text: 1.26, p<0.05 
+Model 3 + election-year FE, personal party                 1.414  CI 0.25 to 2.57  p = 0.0239 
+Model 4 + decade FE, personalization 2                     0.314  CI -0.00 to 0.63  p = 0.0524   | text: same as with year FE 
+Model 4 + decade FE, personalization 3                     0.850  CI 0.27 to 1.43  p = 0.0057   | text: same as with year FE 
+Model 4 + decade FE, personalization 4                     1.298  CI 0.22 to 2.38  p = 0.0250   | text: same as with year FE 
+Model 3 + decade FE, personal party                        1.467  CI 0.25 to 2.68  p = 0.0252 
+Model 4 + decade FE, seat share                            0.009  CI 0.00 to 0.02  p = 0.0460   | text: significant at the 5 percent level 
+
+Control variables
+Model 2, seat share                                        -0.018  CI -0.03 to -0.01  p = 0.0000   | text: -0.02 (CI -0.03 to -0.01; p<0.001) 
+Model 2, total populist seat share                         -0.034  CI -0.04 to -0.02  p = 0.0000   | text: negative, significant 
+Model 2, party in government                               -0.261  CI -0.41 to -0.11  p = 0.0006   | text: negative, significant 
+Model 4, seat share                                        0.007  CI -0.00 to 0.02  p = 0.0551   | text: 0.01 (CI -0.00 to 0.02; p<0.1) 
+Model 4, party in government                               -0.104  CI -0.18 to -0.03  p = 0.0091   | text: negative, significant 
+
+Moderation (Table A11, footnote)
+Personalism x continuous cultural left-right               0.175  CI 0.05 to 0.30  p = 0.0069   | text: 0.17; p<0.01 
+Personalism x culturally right-wing indicator              0.285  CI -0.05 to 0.62  p = 0.0902   | text: 0.28; p<0.1 
+Personalization x culturally right-wing indicator (CR2)    0.576  CI 0.11 to 1.04  p = 0.0203   | text: 0.58; p<0.05 
+Personalization x continuous cultural left-right (CR2)     0.145  CI -0.07 to 0.36  p = 0.1743   | text: not significant 
+
+Components (conclusion: personal parties score significantly higher on both)
+Model 2 specification, v2paanteli_ord, personal party (0-4 item) 1.772  CI 1.29 to 2.25  p = 0.0000 
+Model 2 specification, v2papeople_ord, personal party (0-4 item) 1.202  CI 0.78 to 1.63  p = 0.0000 
+
+==== Robustness ====
+IPOD between, base model                                   0.672  CI -0.19 to 1.53  p = 0.1216   | text: 0.67 (CI -0.19 to 1.53), not significant 
+IPOD between, with controls                                0.628  CI -0.23 to 1.48  p = 0.1453   | text: 0.63 (CI -0.23 to 1.48), not significant 
+IPOD within, base model                                    -0.059  CI -0.18 to 0.07  p = 0.3334   | text: negative, not significant 
+IPOD within, with controls                                 -0.078  CI -0.24 to 0.08  p = 0.3149   | text: negative, not significant 
+IPOD within sample: 27 parties; populism varies in 1 (FPO)  | text: one of the 27 parties (the FPO)
+PoPES within, base model                                   0.164  CI 0.03 to 0.30  p = 0.0233   | text: 0.16 (CI 0.03 to 0.30; p<0.05) 
+PoPES within, with controls                                0.142  CI -0.08 to 0.36  p = 0.1798   | text: positive, not significant 
+PoPES sample, V-Party personalization (model 5)            0.338  CI -0.03 to 0.70  p = 0.0658   | text: p<0.1 
+PoPES sample, V-Party personalization (model 6)            0.294  CI -0.05 to 0.64  p = 0.0891   | text: p<0.1 
+Lagged personalization -> populism                         0.071  CI -0.08 to 0.22  p = 0.3421   | text: not significant 
+Lagged populism -> personalization                         0.046  CI -0.10 to 0.19  p = 0.5060   | text: not significant 
+
+==== Limitations paragraph ====
+model3 sample: 199 parties; vary in personalization 87, in populism 42, in both 30; personal-party level identified within 6 parties  | text: 29 of the 199; six parties
+model4 sample: 199 parties; vary in personalization 86, in populism 40, in both 29; personal-party level identified within 6 parties  | text: 29 of the 199; six parties
