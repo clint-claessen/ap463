@@ -1,0 +1,2 @@
+# Keep the original data files byte for byte (main_data.R checks their MD5 checksums)
+data/raw/** -text

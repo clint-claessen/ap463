@@ -1,3 +1,5 @@
 run_check.log
 .Rhistory
 .RData
+# PoPES is not redistributed here (download it from GESIS, see README.md)
+data/raw/Dataset_Personalization of Politics Expert Survey*

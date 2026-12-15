@@ -1,85 +1,82 @@
-## -----------------------------------------------------------------------------
-## main_figures.R: Figures 1-4 (written to output/ as PDF and 300 dpi PNG)
+## =============================================================================
+## main_figures.R: Figures 1-4
 ##
 ## Claessen, C. When leaders dominate: centralized personalism, centralized
 ## personalization and populism in parliamentary democracies. Acta Politica (2026).
 ## https://doi.org/10.1057/s41269-026-00463-4
 ##
-##   Figure 1  Centralized personalism and populist rhetoric (party averages)
-##   Figure 2  Parties whose personalization increased (within-party change)
-##   Figure 3  Average adjusted predictions of populism (Table 2, models 2 and 4)
-##   Figure 4  Parties whose personalization decreased (Appendix A)
+## Produces  Figure 1  Centralized personalism and populism (party averages)
+##           Figure 2  Change in personalization and populism within parties whose
+##                     populism increased
+##           Figure 3  Average adjusted predictions of populism (Table 2, Models 2, 4)
+##           Figure 4  As Figure 2, for parties whose populism decreased (Appendix)
+##           each as output/figure<k>_*.pdf (fonts embedded) and a 300 dpi .png
+## Input     data/party_years.rds
+## Run       from the replication package root, in a fresh R session:
+##           source("main_figures.R")
 ##
-## source("main_figures.R")
-## Run from the repository root. Output is written to output/.
-## -----------------------------------------------------------------------------
+## Random numbers: Figure 1 jitters its points, and ggrepel starts the labels of
+## Figures 1, 2 and 4 from random positions. The seed is set before Figure 1 and
+## before the jitter of Figures 2 and 4. Figure 4 continues the random-number
+## sequence of Figure 2, so the two figures are drawn one after the other, and
+## Figure 3 (which uses no random numbers) comes last.
+## =============================================================================
 
 source("helpers.R")
 
-## Party-year data: 1,790 party-years of 398 parties in 30 parliamentary democracies, 1975-2019
-v_dem_country <- readRDS("data/party_years.rds")
+# Party-years: one row per party and election year
+party_years <- readRDS("data/party_years.rds")
 
+# Panel order of Figures 1, 2 and 4
+PANELS <- c("Economic Left", "Center", "Cultural Right")
 
-## =============================================================================
-## Figure 1: Centralized personalism and populist rhetoric
-## =============================================================================
-
-get_mode <- function(x) {
-  x <- na.omit(x)
-  uniq_vals <- unique(x)
-  uniq_vals[which.max(tabulate(match(x, uniq_vals)))]
+# Rescale to 0-1 (for the fill colours of Figures 1, 2 and 4)
+rescale01 <- function(x) {
+  (x - min(x, na.rm = TRUE)) / (max(x, na.rm = TRUE) - min(x, na.rm = TRUE))
 }
 
-v_dem_country$e_regiongeo <- as.factor(v_dem_country$e_regiongeo)
-v_dem_country_party <- v_dem_country %>%
-  dplyr::group_by(v2paid) %>%
-  dplyr::summarise(
-    across(where(is.numeric),         ~ mean(.x, na.rm = TRUE)),
-    across(where(~ !is.numeric(.x)),  ~ get_mode(.x))
-  )
+# Labels write hyphens as soft hyphens ("\u00ad"): the pdf device prints a plain
+# "-" as a minus sign, a soft hyphen as a hyphen.
 
-# 0-1 rescaled left-right components ------------------------------------------
-v_dem_country_party$v2pariglef_0_1 <- (v_dem_country_party$v2pariglef_ord_centered -
-                                         min(v_dem_country_party$v2pariglef_ord_centered, na.rm = TRUE)) /
-  (max(v_dem_country_party$v2pariglef_ord_centered, na.rm = TRUE) -
-     min(v_dem_country_party$v2pariglef_ord_centered, na.rm = TRUE))
 
-v_dem_country_party$left_right_cult_0_1 <- (v_dem_country_party$left_right_cult -
-                                              min(v_dem_country_party$left_right_cult, na.rm = TRUE)) /
-  (max(v_dem_country_party$left_right_cult, na.rm = TRUE) -
-     min(v_dem_country_party$left_right_cult, na.rm = TRUE))
+## =============================================================================
+## Figure 1: centralized personalism and populism (party averages)
+## =============================================================================
+## One point per party: its average personalism (x) and populism (y) over its
+## election years, sized by seat share and filled by its left-right position, in the
+## three panels of figure1_group(). Solid line: linear fit; dashed lines: its 95%
+## confidence band; box: the correlation r in the panel.
 
-# Three-facet left-right binary -----------------------------------------------
-v_dem_country_party$left_right <- ifelse(
-  v_dem_country_party$left_right_cult > 1, 'Cultural Right',
-  ifelse(v_dem_country_party$v2pariglef_ord_centered < -1.32, 'Economic Left', 'Center')
+fig1_parties <- party_averages(party_years)
+fig1_parties$v2pariglef_0_1      <- rescale01(fig1_parties$v2pariglef_ord_centered)
+fig1_parties$left_right_cult_0_1 <- rescale01(fig1_parties$left_right_cult)
+fig1_parties$left_right <- figure1_group(fig1_parties$left_right_cult,
+                                         fig1_parties$v2pariglef_ord_centered)
+
+# Fill colour, one left-right value per party: the cultural score for parties with
+# a cultural score above 1 that sit further right on the cultural than on the
+# economic dimension (both rescaled to 0-1); the standardized economic score for
+# parties with an economic score below -1.32; otherwise the mean of the cultural
+# score and the standardized economic score.
+fig1_parties$left_right_general <- ifelse(
+  abs(fig1_parties$left_right_cult_0_1) > abs(fig1_parties$v2pariglef_0_1) &
+    fig1_parties$left_right_cult > 1,
+  fig1_parties$left_right_cult,
+  ifelse(fig1_parties$v2pariglef_ord_centered < -1.32,
+         scale(fig1_parties$v2pariglef_ord_centered, scale = TRUE),
+         (fig1_parties$left_right_cult +
+            scale(fig1_parties$v2pariglef_ord_centered, scale = TRUE)) / 2)
 )
 
-# Continuous left-right for fill colour ---------------------------------------
-v_dem_country_party$left_right_general <- (v_dem_country_party$left_right_cult +
-                                             v_dem_country_party$v2pariglef_ord_centered) / 2
-v_dem_country_party$left_right_general <- ifelse(
-  abs(v_dem_country_party$left_right_cult_0_1) > abs(v_dem_country_party$v2pariglef_0_1) &
-    v_dem_country_party$left_right_cult > 1,
-  v_dem_country_party$left_right_cult,
-  ifelse(v_dem_country_party$v2pariglef_ord_centered < -1.32,
-         scale(v_dem_country_party$v2pariglef_ord_centered, scale = TRUE),
-         (v_dem_country_party$left_right_cult + scale(v_dem_country_party$v2pariglef_ord_centered, scale = TRUE)) / 2)
-)
+# The parties plotted: those with a Figure 1 group
+fig1_points <- subset(fig1_parties, !is.na(left_right))
+fig1_points$party_name <- paste0(fig1_points$country_text_id, "_", fig1_points$v2pashname)
+fig1_points$left_right <- factor(fig1_points$left_right, levels = PANELS)
 
-v_dem_country_party2 <- subset(v_dem_country_party, !is.na(v_dem_country_party$left_right))
-v_dem_country_party2$party_name <- paste0(
-  v_dem_country_party2$country_text_id, "_", v_dem_country_party2$v2pashname
-)
-v_dem_country_party2$left_right <- factor(
-  v_dem_country_party2$left_right,
-  levels = c("Economic Left", "Center", "Cultural Right")
-)
-
-# Predicted-CI ribbons per facet ----------------------------------------------
-ci_data <- v_dem_country_party2 %>%
-  dplyr::group_by(left_right) %>%
-  dplyr::do({
+# 95% confidence band of the linear fit in each panel (dashed lines)
+fig1_ci <- fig1_points %>%
+  group_by(left_right) %>%
+  do({
     fit <- lm(populism ~ v2paind_ord, data = .)
     newdata <- data.frame(
       v2paind_ord = seq(min(.$v2paind_ord, na.rm = TRUE),
@@ -89,66 +86,52 @@ ci_data <- v_dem_country_party2 %>%
     preds <- predict(fit, newdata = newdata, interval = "confidence")
     cbind(newdata, preds, left_right = unique(.$left_right))
   }) %>%
-  dplyr::ungroup()
+  ungroup()
 
-# DBSCAN cluster for label deduplication -------------------------------------
-v_dem_country_party2.1 <- v_dem_country_party2 %>%
-  dplyr::mutate(
-    x = v2paind_ord,
-    y = populism,
-    x_std = as.vector(v2paind_ord),
-    y_std = as.vector(populism),
-    left_right_binary_num = as.numeric(as.factor(left_right))
-  )
+## ---- Figure 1: which parties get a label ------------------------------------
+## Candidates: of each set of (practically) identical points, the party with the
+## largest seat share. dbscan with a tiny radius (eps = 0.005) finds these sets; the
+## panel number in the third column keeps parties of different panels apart.
+clusters <- dbscan::dbscan(
+  cbind(fig1_points$v2paind_ord, fig1_points$populism, as.numeric(fig1_points$left_right)),
+  eps = 0.005, minPts = 1
+)
+fig1_labels <- fig1_points %>%
+  mutate(cluster = clusters$cluster) %>%
+  group_by(cluster) %>%
+  filter(v2paseatshare == max(v2paseatshare)) %>%
+  ungroup()
 
-db <- dbscan::dbscan(v_dem_country_party2.1 %>% dplyr::select(x_std, y_std, left_right_binary_num),
-                     eps = 0.005, minPts = 1)
-v_dem_country_party2.1$cluster <- db$cluster
-label_data <- v_dem_country_party2.1 %>%
-  dplyr::group_by(cluster) %>%
-  dplyr::filter(v2paseatshare == max(v2paseatshare)) %>%
-  dplyr::ungroup()
+# Label thinning. The candidates are still too dense (about 90 in the Center panel),
+# and ggrepel would silently drop overlapping labels, leaving points that are drawn
+# as labelled but carry no visible label. So the candidates are thinned here and
+# every remaining label is drawn (max.overlaps = Inf); labelled points are opaque,
+# all others faded. Within each panel:
+#   1. drop candidates under an annotation (the "r = ..." box and the "Populism
+#      threshold" caption);
+#   2. go through the candidates from the largest to the smallest seat share and
+#      keep one only if it is at least one label footprint away from every label
+#      kept so far. The horizontal clearance is the sum of the two half label widths
+#      (long names need more room) plus a margin; the vertical clearance is LABEL_RY.
+# This keeps the largest party of each crowded neighbourhood and involves no
+# random numbers. The parties named in the text (MUST_LABEL) are always labelled.
+LABEL_CHAR_W <- 0.055  # width of one character at text size 3, in x-axis units
+LABEL_PAD_X  <- 0.05   # extra horizontal margin, in x-axis units
+LABEL_RY     <- 0.30   # half the height of a label, in y-axis units
+MUST_LABEL   <- c("FRA_PS", "ESP_PSOE", "SVN_LZJPS")
 
-# Deterministic label thinning ------------------------------------------------
-# The dbscan step above only de-duplicates *exactly* coincident points, so it
-# still hands ggrepel ~90 candidates in the Center facet. ggrepel then silently
-# dropped 3-45 of them per facet via `max.overlaps`, which meant many points
-# that look unlabelled were still members of `label_data` and were therefore
-# drawn at full opacity. To make "has a visible label" and "is fully opaque"
-# the same set, we thin the candidates ourselves and then draw *every* survivor
-# (max.overlaps = Inf below).
-#
-# Within each facet: walk candidates from largest to smallest seat share and
-# keep one only if it sits at least one label-footprint away from every
-# candidate already kept. The required horizontal clearance is the sum of the
-# two labels' rendered half-widths, so long names ("ISR_MiHam / CP") claim more
-# room than short ones. This keeps the largest-seat-share party per dense
-# neighbourhood and is fully deterministic.
-#
-# Candidates that fall inside an annotation footprint (the "Populism Threshold"
-# caption, the "r = ..." boxes) are dropped outright so no label is ever drawn
-# on top of them; those points simply render faded like any other unlabelled
-# point.
-LABEL_CHAR_W <- 0.055  # width of one character at size 3, in x data units
-LABEL_PAD_X  <- 0.05   # extra horizontal breathing room, in x data units
-LABEL_RY     <- 0.30   # half-height of a label footprint, in y data units
-
-# Annotation footprints, in data units, as xmin/xmax/ymin/ymax.
-# `corr_data`  : geom_label at x = 3.5, y = 0   (hjust = 0, vjust = 1.12), all facets.
-# `thresh_data`: geom_text  at x = 4,   y = 1   (hjust = 1, vjust = -.5), non-Center facets.
+# Areas covered by annotations, as c(xmin, xmax, ymin, ymax) in data units: the
+# "r = ..." box (all panels) and the "Populism threshold" caption (not in Center)
 reserved_zones <- function(facet) {
-  z <- list(c(-0.20, 1.20, 5.60, 6.60))                    # r = ... box (moved above the data)
-  if (facet != "Center") z <- c(z, list(c(2.70, 4.05, 0.90, 1.40)))  # threshold caption
+  z <- list(c(-0.20, 1.20, 5.60, 6.60))
+  if (facet != "Center") z <- c(z, list(c(2.70, 4.05, 0.90, 1.40)))
   z
 }
-
-## Parties named in the prose must always carry a label (author request, 31 Aug 2026).
-MUST_LABEL <- c('FRA_PS', 'ESP_PSOE', 'SVN_LZJPS')
 
 thin_labels <- function(df, facet) {
   df <- df[!is.na(df$v2paind_ord) & !is.na(df$populism), , drop = FALSE]
 
-  # 1. drop candidates sitting under a plot annotation
+  # 1. drop candidates under an annotation
   for (z in reserved_zones(facet)) {
     inside <- df$v2paind_ord >= z[1] & df$v2paind_ord <= z[2] &
               df$populism    >= z[3] & df$populism    <= z[4]
@@ -156,8 +139,9 @@ thin_labels <- function(df, facet) {
     df <- df[!inside, , drop = FALSE]
   }
 
-  # 2. greedy, seat-share-ordered spacing pass
-  df <- df[order(-(df$party_name %in% MUST_LABEL), -df$v2paseatshare, df$party_name), , drop = FALSE]
+  # 2. greedy spacing pass, largest seat share first
+  df <- df[order(-(df$party_name %in% MUST_LABEL), -df$v2paseatshare, df$party_name), ,
+           drop = FALSE]
   half_w <- nchar(df$party_name) * LABEL_CHAR_W / 2
   keep <- logical(nrow(df))
   for (i in seq_len(nrow(df))) {
@@ -171,83 +155,59 @@ thin_labels <- function(df, facet) {
   df[keep, , drop = FALSE]
 }
 
-label_data <- label_data %>%
-  dplyr::group_by(left_right) %>%
-  dplyr::group_modify(~ thin_labels(.x, as.character(.y$left_right))) %>%
-  dplyr::ungroup()
+fig1_labels <- fig1_labels %>%
+  group_by(left_right) %>%
+  group_modify(~ thin_labels(.x, as.character(.y$left_right))) %>%
+  ungroup()
 
-message("[03_descriptives] labels drawn per facet: ",
-        paste(sprintf("%s=%d", levels(label_data$left_right),
-                      as.integer(table(label_data$left_right))), collapse = ", "))
+# Labelled points are opaque, all others faded. Each label belongs to one point.
+fig1_points$is_labeled <- fig1_points$v2paid %in% fig1_labels$v2paid
+stopifnot(sum(fig1_points$is_labeled) == nrow(fig1_labels))
 
-# Refresh v_dem_country_party2 (matches original ordering pattern) ------------
-v_dem_country_party2 <- subset(v_dem_country_party, !is.na(v_dem_country_party$left_right))
-v_dem_country_party2$party_name <- paste0(
-  v_dem_country_party2$country_text_id, "_", v_dem_country_party2$v2pashname
+## ---- Figure 1: annotations and plot -----------------------------------------
+## "r = ..." box: correlation of average personalism and populism in each panel
+fig1_r <- fig1_points %>%
+  group_by(left_right) %>%
+  summarise(correlation = cor(v2paind_ord, populism, use = "complete.obs"),
+            x_pos = -0.1,
+            y_pos = 6.4) %>%
+  mutate(label = paste0("r = ", round(correlation, 2)))
+
+# "Populism threshold" caption above the dashed line at populism = 1 (not in Center)
+fig1_threshold <- data.frame(
+  left_right = factor(c("Economic Left", "Cultural Right"), levels = PANELS),
+  x = 4, y = 1, label = "Populism threshold"
 )
-v_dem_country_party2$left_right <- factor(
-  v_dem_country_party2$left_right,
-  levels = c("Economic Left", "Center", "Cultural Right")
-)
 
-# Fade points that do not receive a text label (author request, 30 Aug) -------
-label_key <- intersect(c("v2paid", "party_name"),
-                       intersect(names(label_data), names(v_dem_country_party2)))[1]
-stopifnot(!is.na(label_key))
-v_dem_country_party2$is_labeled <-
-  v_dem_country_party2[[label_key]] %in% label_data[[label_key]]
-
-# Invariant: the opaque set and the drawn-label set must be identical. With
-# max.overlaps = Inf every row of label_data is drawn, so these counts can only
-# diverge if the join key stops being unique.
-stopifnot(sum(v_dem_country_party2$is_labeled) == nrow(label_data))
-
-corr_data <- v_dem_country_party2 %>%
-  dplyr::group_by(left_right) %>%
-  dplyr::summarise(
-    correlation = cor(v2paind_ord, populism, use = "complete.obs"),
-    x_pos = -0.1,
-    y_pos = 6.4
-  ) %>%
-  dplyr::mutate(label = paste0("r = ", round(correlation, 2)))
-
-thresh_data <- v_dem_country_party2 %>%
-  dplyr::group_by(left_right) %>%
-  dplyr::summarise(x = 4) %>%
-  dplyr::mutate(y = 1, label = "Populism threshold") %>%
-  dplyr::filter(left_right != "Center")
-
-# Plot ------------------------------------------------------------------------
-inter_party_plot <- ggplot(v_dem_country_party2, aes(x = v2paind_ord, y = populism)) +
+figure1 <- ggplot(fig1_points, aes(x = v2paind_ord, y = populism)) +
   geom_hline(yintercept = 1, linetype = "longdash", color = "grey15") +
   geom_point(aes(size = v2paseatshare, fill = left_right_general, alpha = is_labeled),
              shape = 21, position = 'jitter') +
   scale_alpha_manual(values = c(`FALSE` = 0.22, `TRUE` = 1), guide = "none") +
-  geom_text(data = thresh_data,
+  geom_text(data = fig1_threshold,
             aes(x = x, y = y, label = label),
             inherit.aes = FALSE,
             hjust = 1, vjust = -.5,
             color = "black", size = 4) +
   ggrepel::geom_text_repel(
-    data = label_data,
-    aes(label = gsub("-", "\u00ad", party_name, fixed = TRUE)),  # real hyphen in the pdf
+    data = fig1_labels,
+    aes(label = gsub("-", "\u00ad", party_name, fixed = TRUE)),
     size = 3,
-    max.overlaps = Inf,   # every candidate in label_data is drawn, so that
-                          # `is_labeled` (opacity) matches what is visible
+    max.overlaps = Inf,   # draw every label left after thinning
     segment.size = 0.2,
     box.padding = unit(0.25, "lines"),
     point.padding = unit(0.25, "lines"),
     force_pull = .9
   ) +
   geom_smooth(method = "lm", fullrange = FALSE, se = FALSE, color = 'black') +
-  geom_line(data = ci_data, aes(x = v2paind_ord, y = lwr),
+  geom_line(data = fig1_ci, aes(x = v2paind_ord, y = lwr),
             linetype = "dashed", color = "darkgrey") +
-  geom_label(data = corr_data,
+  geom_label(data = fig1_r,
              aes(x = x_pos, y = y_pos, label = label),
              hjust = 0, vjust = 1,
              size = 4, fontface = "italic", color = "black", fill = "white",
              label.padding = unit(0.25, "lines"), label.r = unit(0.15, "lines")) +
-  geom_line(data = ci_data, aes(x = v2paind_ord, y = upr),
+  geom_line(data = fig1_ci, aes(x = v2paind_ord, y = upr),
             linetype = "dashed", color = "darkgrey") +
   facet_wrap(~ left_right, nrow = 1) +
   jtools::theme_apa(legend.use.title = TRUE) +
@@ -258,544 +218,287 @@ inter_party_plot <- ggplot(v_dem_country_party2, aes(x = v2paind_ord, y = populi
     mid  = "white",
     high = "black",
     breaks = c(
-      min(v_dem_country_party2$left_right_general + 0.1, na.rm = TRUE),
-      max(v_dem_country_party2$left_right_general - 0.1, na.rm = TRUE)
+      min(fig1_points$left_right_general + 0.1, na.rm = TRUE),
+      max(fig1_points$left_right_general - 0.1, na.rm = TRUE)
     ),
     labels = c("far left", "far right")
   ) +
-  guides(size = guide_legend(order = 1), fill = guide_colourbar(order = 2)) +  # fixed legend order
-  labs(x = "Party Personalism (V\u00adParty)", y = "Populism Goertz Index (V\u00adParty)") +  # soft hyphen: the pdf device prints "-" as a minus sign
+  guides(size = guide_legend(order = 1), fill = guide_colourbar(order = 2)) +
+  labs(x = "Party Personalism (V\u00adParty)", y = "Populism Goertz Index (V\u00adParty)") +
   theme(legend.position = "bottom",
         plot.title = element_text(size = 16, hjust = 0.5)) +
   scale_y_continuous(breaks = c(0, 1, 2, 3, 4, 5), limits = c(NA, 6.45)) +
   ggtitle('Centralized Personalism and Populist Rhetoric')
 
-# Save -- width/height chosen to match the committed PDF's aspect ratio
-set.seed(42)  # stable jitter across reruns
-ggsave(fig_path("Inter_Party_Personalism"),
-       plot = inter_party_plot,
+set.seed(42)  # the jitter of the points and the label positions depend on it
+ggsave(fig_path("Inter_Party_Personalism"), plot = figure1,
        width = 14, height = 7, units = "in")
 embed_fonts_pdf(fig_path("Inter_Party_Personalism"))
-
-message("[03_descriptives] Wrote ", fig_path("Inter_Party_Personalism"))
+message("Figure 1 written to ", fig_path("Inter_Party_Personalism"))
 
 
 ## =============================================================================
-## Figures 2 and 4: Intra-party personalization (Figure A1 in the code comments)
+## Figures 2 and 4: change in personalization and populism within parties
 ## =============================================================================
+## Parties whose personalization and populism both differ between their first and
+## last entry; an arrow runs from the first entry (triangle) to the last (circle).
+## Figure 2 shows the parties whose populism increased, Figure 4 those whose
+## populism decreased. Panels and fill colours come from each party's last entry.
 
-library(ggplot2)
-library(ggrepel)
-
-## ---- 1. Party-level last-observation data -----------------------------------
-v_dem_country_party3 <- v_dem_country %>%
-  dplyr::arrange(v2paid, year) %>%
-  dplyr::group_by(v2paid) %>%
-  dplyr::slice_tail(n = 1) %>%
-  dplyr::ungroup()
-
-v_dem_country_party3 <- v_dem_country_party3 %>%
-  dplyr::mutate(
-    v2pariglef_0_1 = (v2pariglef_ord_centered - min(v2pariglef_ord_centered, na.rm = TRUE)) /
-      (max(v2pariglef_ord_centered, na.rm = TRUE) - min(v2pariglef_ord_centered, na.rm = TRUE)),
-    left_right_cult_0_1 = (left_right_cult - min(left_right_cult, na.rm = TRUE)) /
-      (max(left_right_cult, na.rm = TRUE) - min(left_right_cult, na.rm = TRUE))
+## ---- Panel and fill colour of each party, from its last entry ---------------
+## As in Figure 1, but with -1 as the economic cut-off, and a missing score never
+## leads to a missing group (case_when() falls through to "Center").
+last_entry <- party_years %>%
+  arrange(v2paid, year) %>%
+  group_by(v2paid) %>%
+  slice_tail(n = 1) %>%
+  ungroup() %>%
+  mutate(
+    v2pariglef_0_1      = rescale01(v2pariglef_ord_centered),
+    left_right_cult_0_1 = rescale01(left_right_cult),
+    left_right          = case_when(left_right_cult > 1          ~ "Cultural Right",
+                                    v2pariglef_ord_centered < -1 ~ "Economic Left",
+                                    TRUE                         ~ "Center")
   )
-
-v_dem_country_party3 <- v_dem_country_party3 %>%
-  dplyr::mutate(
-    left_right = dplyr::case_when(
-      left_right_cult > 1                  ~ "Cultural Right",
-      v2pariglef_ord_centered < -1         ~ "Economic Left",
-      TRUE                                  ~ "Center"
-    )
-  )
-
-v_dem_country_party3$left_right_general <- ifelse(
-  abs(v_dem_country_party3$left_right_cult_0_1) > abs(v_dem_country_party3$v2pariglef_0_1) &
-    v_dem_country_party3$left_right_cult > 1,
-  v_dem_country_party3$left_right_cult,
-  ifelse(
-    v_dem_country_party3$v2pariglef_ord_centered < -1,
-    scale(v_dem_country_party3$v2pariglef_ord_centered, scale = TRUE),
-    (v_dem_country_party3$left_right_cult + scale(v_dem_country_party3$v2pariglef_ord_centered, scale = TRUE)) / 2
-  )
+last_entry$left_right_general <- ifelse(
+  abs(last_entry$left_right_cult_0_1) > abs(last_entry$v2pariglef_0_1) &
+    last_entry$left_right_cult > 1,
+  last_entry$left_right_cult,
+  ifelse(last_entry$v2pariglef_ord_centered < -1,
+         scale(last_entry$v2pariglef_ord_centered, scale = TRUE),
+         (last_entry$left_right_cult +
+            scale(last_entry$v2pariglef_ord_centered, scale = TRUE)) / 2)
 )
 
-## ---- 2. Party trajectories (parties that change in both x and y) ------------
-party_trajectory <- v_dem_country %>%
-  dplyr::filter(!is.na(v2paind_ord) & !is.na(populism)) %>%
-  dplyr::group_by(v2paid) %>%
-  dplyr::filter(dplyr::n() >= 2) %>%
-  dplyr::arrange(year, .by_group = TRUE) %>%
-  dplyr::slice(c(1, dplyr::n())) %>%
-  dplyr::mutate(
-    timepoint = dplyr::if_else(dplyr::row_number() == 1, "first", "last"),
-    delta_x   = diff(v2paind_ord),
-    delta_y   = diff(populism)
-  ) %>%
-  dplyr::filter(delta_x != 0 & delta_y != 0) %>%
-  dplyr::ungroup()
+## ---- First and last entry of each party -------------------------------------
+## Parties with at least two entries with personalism and populism observed;
+## delta_x and delta_y are the changes from the first to the last entry.
+first_last <- party_years %>%
+  filter(!is.na(v2paind_ord) & !is.na(populism)) %>%
+  group_by(v2paid) %>%
+  filter(n() >= 2) %>%
+  arrange(year, .by_group = TRUE) %>%
+  slice(c(1, n())) %>%
+  mutate(timepoint = if_else(row_number() == 1, "first", "last"),
+         delta_x   = diff(v2paind_ord),
+         delta_y   = diff(populism)) %>%
+  ungroup()
 
-party_trajectory <- party_trajectory %>%
-  dplyr::left_join(
-    v_dem_country_party3 %>% dplyr::select(v2paid, left_right, left_right_general),
-    by = "v2paid"
-  )
-party_trajectory$v2paseatshare[is.na(party_trajectory$v2paseatshare)] <- 1
+# The parties shown: personalization and populism both changed
+trajectories <- first_last %>%
+  filter(delta_x != 0 & delta_y != 0) %>%
+  left_join(select(last_entry, v2paid, left_right, left_right_general), by = "v2paid")
+trajectories$v2paseatshare[is.na(trajectories$v2paseatshare)] <- 1  # point size if missing
 
-## ---- 3. Within-party correlations by left-right facet -----------------------
-corr_data <- v_dem_country %>%
-  dplyr::filter(!is.na(v2paind_ord) & !is.na(populism)) %>%
-  dplyr::left_join(
-    v_dem_country_party3 %>% dplyr::select(v2paid, left_right),
-    by = "v2paid"
-  ) %>%
-  dplyr::filter(!is.na(left_right)) %>%
-  dplyr::group_by(v2paid) %>%
-  dplyr::mutate(
-    v2paind_ord_within = v2paind_ord - mean(v2paind_ord, na.rm = TRUE),
-    populism_within    = populism    - mean(populism,    na.rm = TRUE)
-  ) %>%
-  dplyr::ungroup()
+## ---- Within-party correlations (the r labels) -------------------------------
+## All party-years with personalism and populism, as deviations from the party mean
+within_party <- party_years %>%
+  filter(!is.na(v2paind_ord) & !is.na(populism)) %>%
+  left_join(select(last_entry, v2paid, left_right), by = "v2paid") %>%
+  group_by(v2paid) %>%
+  mutate(v2paind_ord_within = v2paind_ord - mean(v2paind_ord, na.rm = TRUE),
+         populism_within    = populism    - mean(populism,    na.rm = TRUE)) %>%
+  ungroup()
 
-corr_df <- corr_data %>%
-  dplyr::group_by(left_right) %>%
-  dplyr::summarise(
-    n        = dplyr::n(),
-    test     = list(cor.test(v2paind_ord_within, populism_within, method = "pearson")),
-    .groups  = "drop"
-  ) %>%
-  dplyr::mutate(
-    r_overall = purrr::map_dbl(test, ~ .x$estimate),
-    p_value   = purrr::map_dbl(test, ~ .x$p.value),
-    ci_lower  = purrr::map_dbl(test, ~ .x$conf.int[1]),
-    ci_upper  = purrr::map_dbl(test, ~ .x$conf.int[2])
-  ) %>%
-  dplyr::select(-test)
+# r over all parties of a panel
+r_overall <- within_party %>%
+  group_by(left_right) %>%
+  summarise(r_overall = cor(v2paind_ord_within, populism_within), .groups = "drop")
 
-## r labels as plotmath strings: two decimals kept ("0.10", not "0.1") and a true minus sign
+# Panel labels: r among the parties shown and r over all parties, as plotmath
+# strings with two decimals and a true minus sign
 fmt_r <- function(x) ifelse(x < 0, sprintf('-"%.2f"', abs(x)), sprintf('"%.2f"', x))
+panel_r <- function(parties_shown) {
+  within_party %>%
+    semi_join(parties_shown, by = "v2paid") %>%
+    group_by(left_right) %>%
+    summarise(r_subset = cor(v2paind_ord_within, populism_within, use = "complete.obs"),
+              .groups  = "drop") %>%
+    left_join(r_overall, by = "left_right") %>%
+    mutate(label = sprintf("atop(italic(r) == %s, italic(r)[overall] == %s)",
+                           fmt_r(r_subset), fmt_r(r_overall)),
+           left_right = factor(left_right, levels = PANELS))
+}
 
-corr_df_increased <- corr_data %>%
-  dplyr::semi_join(
-    party_trajectory %>%
-      dplyr::group_by(v2paid) %>%
-      dplyr::filter(populism[timepoint == "last"] > populism[timepoint == "first"]) %>%
-      dplyr::ungroup(),
-    by = "v2paid"
-  ) %>%
-  dplyr::group_by(left_right) %>%
-  dplyr::summarise(
-    r_subset = cor(v2paind_ord_within, populism_within, use = "complete.obs"),
-    .groups  = "drop"
-  ) %>%
-  dplyr::left_join(corr_df, by = "left_right") %>%
-  dplyr::mutate(label = sprintf("atop(italic(r) == %s, italic(r)[overall] == %s)", fmt_r(r_subset), fmt_r(r_overall)))
-
-corr_df_decreased <- corr_data %>%
-  dplyr::semi_join(
-    party_trajectory %>%
-      dplyr::group_by(v2paid) %>%
-      dplyr::filter(populism[timepoint == "last"] < populism[timepoint == "first"]) %>%
-      dplyr::ungroup(),
-    by = "v2paid"
-  ) %>%
-  dplyr::group_by(left_right) %>%
-  dplyr::summarise(
-    r_subset = cor(v2paind_ord_within, populism_within, use = "complete.obs"),
-    .groups  = "drop"
-  ) %>%
-  dplyr::left_join(corr_df, by = "left_right") %>%
-  dplyr::mutate(label = sprintf("atop(italic(r) == %s, italic(r)[overall] == %s)", fmt_r(r_subset), fmt_r(r_overall)))
-
-## ---- 4. Jitter (consistent within party, bounded to 0-4) --------------------
+## ---- Point positions, labels and arrows -------------------------------------
+## Horizontal jitter: one random shift per party (the same for both of its entries),
+## kept within 0.05-3.95
 set.seed(42)
-jit_w <- 0.25
-party_trajectory <- party_trajectory %>%
-  dplyr::group_by(v2paid) %>%
-  dplyr::mutate(
-    jitter_base = runif(1, -jit_w, jit_w),
-    x_jit       = pmax(0.05, pmin(3.95, v2paind_ord + jitter_base))
-  ) %>%
-  dplyr::ungroup() %>%
-  dplyr::select(-jitter_base)
+trajectories <- trajectories %>%
+  group_by(v2paid) %>%
+  mutate(x_jit = pmax(0.05, pmin(3.95, v2paind_ord + runif(1, -0.25, 0.25)))) %>%
+  ungroup()
 
-party_trajectory <- party_trajectory %>%
-  dplyr::mutate(
-    v2pashname_clean = dplyr::recode(v2pashname, 'L' = 'Likud'),
-    party_name       = paste0(country_text_id, "_", v2pashname_clean, "\n", year)
-  )
+# Labels: party abbreviation (Likud's "L" written out) and year, nudged above the
+# entry with the higher populism and below the one with the lower populism
+trajectories <- trajectories %>%
+  mutate(party_name = paste0(country_text_id, "_", recode(v2pashname, "L" = "Likud"),
+                             "\n", year)) %>%
+  group_by(v2paid) %>%
+  mutate(nudge_direction = case_when(populism == max(populism) ~  0.4,
+                                     populism == min(populism) ~ -0.4,
+                                     TRUE                      ~  0.4)) %>%
+  ungroup()
 
-## ---- 5. Nudge direction (above/below for max/min populism) ------------------
-party_trajectory <- party_trajectory %>%
-  dplyr::group_by(v2paid) %>%
-  dplyr::mutate(
-    max_pop = max(populism),
-    min_pop = min(populism),
-    nudge_direction = dplyr::case_when(
-      populism == max_pop ~  0.4,
-      populism == min_pop ~ -0.4,
-      TRUE                ~  0.4
+# Arrows from the first to the last entry, shortened at both ends so that they do
+# not cover the points
+SHORTEN_START <- 0.12  # in data units
+SHORTEN_END   <- 0.15
+arrow_data <- trajectories %>%
+  arrange(v2paid, year) %>%
+  group_by(v2paid, left_right) %>%
+  summarise(x    = first(x_jit),
+            xend = last(x_jit),
+            y    = first(populism),
+            yend = last(populism),
+            .groups = "drop") %>%
+  mutate(dx         = xend - x,
+         dy         = yend - y,
+         length     = sqrt(dx^2 + dy^2),
+         shorten    = length > (SHORTEN_START + SHORTEN_END),
+         x_short    = if_else(shorten, x    + (dx / length) * SHORTEN_START, x),
+         y_short    = if_else(shorten, y    + (dy / length) * SHORTEN_START, y),
+         xend_short = if_else(shorten, xend - (dx / length) * SHORTEN_END,   xend),
+         yend_short = if_else(shorten, yend - (dy / length) * SHORTEN_END,   yend))
+
+trajectories$left_right <- factor(trajectories$left_right, levels = PANELS)
+arrow_data$left_right   <- factor(arrow_data$left_right,   levels = PANELS)
+
+# The fill scale spans the parties of both figures
+fill_breaks <- c(min(trajectories$left_right_general, na.rm = TRUE),
+                 max(trajectories$left_right_general, na.rm = TRUE))
+
+# Figures 2 and 4 differ only in the parties shown, their arrows, the r labels and
+# the title
+trajectory_plot <- function(points, arrow_data, r_labels, title) {
+  threshold <- data.frame(x = 0.1, y = 1, label = "Populism threshold",
+                          left_right = factor("Economic Left", levels = PANELS))
+  ggplot() +
+    geom_hline(yintercept = 1, linetype = "longdash") +
+    geom_point(
+      data = points %>% filter(timepoint == "first"),
+      aes(x = x_jit, y = populism, size = v2paseatshare, fill = left_right_general,
+          shape = "First entry"),
+      stroke = 0.5
+    ) +
+    geom_point(
+      data = points %>% filter(timepoint == "last"),
+      aes(x = x_jit, y = populism, size = v2paseatshare, fill = left_right_general,
+          shape = "Last entry"),
+      stroke = 0.5
+    ) +
+    geom_segment(
+      data = arrow_data,
+      aes(x = x_short, y = y_short, xend = xend_short, yend = yend_short),
+      arrow = arrow(length = unit(0.25, "cm"), type = "closed", angle = 25),
+      alpha = 0.8, colour = "grey20", linewidth = 1
+    ) +
+    ggrepel::geom_label_repel(
+      data = points,
+      aes(x = x_jit, y = populism, label = gsub("-", "\u00ad", party_name, fixed = TRUE)),
+      nudge_y          = points$nudge_direction * 0.5,
+      box.padding      = 0.6,
+      label.padding    = 0.2,
+      point.padding    = 1,
+      min.segment.length = 0,
+      label.size       = 0.15,
+      segment.size     = 0.2,
+      size             = 3,
+      max.overlaps     = Inf,
+      force            = 0.5,
+      force_pull       = 1.5
+    ) +
+    geom_text(data = threshold,
+              aes(x = x, y = y, label = label),
+              hjust = 0.1, vjust = -0.5,
+              color = "black", size = 4.5) +
+    geom_label(data = r_labels,
+               aes(x = 0.02, y = 7.25, label = label),
+               parse = TRUE,
+               hjust = 0, vjust = 1, size = 4.5,
+               fill = "white", colour = "black",
+               label.padding = unit(0.2, "lines")) +
+    facet_wrap(~ left_right, nrow = 1) +
+    scale_size_continuous(name = "Seat Share", breaks = c(5, 15, 25, 35), range = c(2, 8)) +
+    scale_fill_gradient2(
+      name = "Left\u2013Right", low = "red", mid = "white", high = "black",
+      breaks = fill_breaks,
+      labels = c("far left", "far right")
+    ) +
+    scale_shape_manual(name = "Time Point",
+                       values = c("First entry" = 24, "Last entry" = 21)) +
+    labs(
+      x = "Party Personalization (V\u00adParty)",
+      y = "Populism Goertz Index (V\u00adParty)",
+      title = title
+    ) +
+    scale_x_continuous(breaks = 0:4) +
+    scale_y_continuous(breaks = 0:5) +
+    coord_cartesian(xlim = c(0, 4.2), ylim = c(0, 7.3)) +
+    jtools::theme_apa(legend.use.title = TRUE,
+                      legend.font.size = 12,
+                      facet.title.size = 14,
+                      y.font.size = 13, x.font.size = 13) +
+    theme(
+      legend.position = "bottom",
+      plot.title      = element_text(size = 20, hjust = 0.5, face = "bold"),
+      axis.title.x    = element_text(size = 15),
+      axis.title.y    = element_text(size = 15),
+      axis.text.x     = element_text(size = 12),
+      axis.text.y     = element_text(size = 12),
+      legend.box      = "horizontal",
+      complete        = FALSE
+    ) +
+    guides(
+      # seat-share legend with open circles, as in Figure 1
+      size  = guide_legend(order = 1, nrow = 1, override.aes = list(shape = 21, fill = "white")),
+      fill  = guide_colorbar(order = 2),
+      shape = guide_legend(order = 3, nrow = 1, override.aes = list(size = 5))
     )
-  ) %>%
-  dplyr::ungroup()
+}
 
-## ---- 6. Arrow segments (shortened to clear the points) ----------------------
-segments_df <- party_trajectory %>%
-  dplyr::arrange(v2paid, year) %>%
-  dplyr::group_by(v2paid, left_right) %>%
-  dplyr::summarise(
-    x    = dplyr::first(x_jit),
-    xend = dplyr::last(x_jit),
-    y    = dplyr::first(populism),
-    yend = dplyr::last(populism),
-    .groups = "drop"
-  ) %>%
-  dplyr::mutate(
-    dx     = xend - x,
-    dy     = yend - y,
-    length = sqrt(dx^2 + dy^2),
-    shorten_start = 0.12,
-    shorten_end   = 0.15,
-    x_short = dplyr::if_else(
-      length > (shorten_start + shorten_end) & length > 0,
-      x + (dx / length) * shorten_start, x
-    ),
-    y_short = dplyr::if_else(
-      length > (shorten_start + shorten_end) & length > 0,
-      y + (dy / length) * shorten_start, y
-    ),
-    xend_short = dplyr::if_else(
-      length > (shorten_start + shorten_end) & length > 0,
-      xend - (dx / length) * shorten_end, xend
-    ),
-    yend_short = dplyr::if_else(
-      length > (shorten_start + shorten_end) & length > 0,
-      yend - (dy / length) * shorten_end, yend
-    )
-  ) %>%
-  dplyr::filter(!is.na(x) & !is.na(xend) & !is.na(y) & !is.na(yend) & length > 0)
-
-## ---- 7. Factor levels for faceting -----------------------------------------
-facet_levels <- c("Economic Left", "Center", "Cultural Right")
-party_trajectory   <- party_trajectory   %>% dplyr::mutate(left_right = factor(left_right, levels = facet_levels))
-segments_df        <- segments_df        %>% dplyr::mutate(left_right = factor(left_right, levels = facet_levels))
-corr_df            <- corr_df            %>% dplyr::mutate(left_right = factor(left_right, levels = facet_levels))
-corr_df_increased  <- corr_df_increased  %>% dplyr::mutate(left_right = factor(left_right, levels = facet_levels))
-corr_df_decreased  <- corr_df_decreased  %>% dplyr::mutate(left_right = factor(left_right, levels = facet_levels))
-
-thresh_data <- data.frame(
-  x = 0.1, y = 1, label = "Populism threshold",
-  left_right = factor("Economic Left", levels = facet_levels)
-)
-
-## ============================================================================
-## Figure 2: Intra-Party Personalization (populism increase)
-## ============================================================================
-
-party_trajectory_increased <- party_trajectory %>%
-  dplyr::group_by(v2paid) %>%
-  dplyr::filter(populism[timepoint == "last"] > populism[timepoint == "first"]) %>%
-  dplyr::ungroup()
-
-segments_df_increased <- segments_df %>% dplyr::filter(yend > y)
-
-plot_increased <- ggplot() +
-  geom_hline(yintercept = 1, linetype = "longdash") +
-  geom_point(
-    data = party_trajectory_increased %>% dplyr::filter(timepoint == "first"),
-    aes(x = x_jit, y = populism, size = v2paseatshare, fill = left_right_general, shape = "First entry"),
-    stroke = 0.5
-  ) +
-  geom_point(
-    data = party_trajectory_increased %>% dplyr::filter(timepoint == "last"),
-    aes(x = x_jit, y = populism, size = v2paseatshare, fill = left_right_general, shape = "Last entry"),
-    stroke = 0.5
-  ) +
-  geom_segment(
-    data = segments_df_increased,
-    aes(x = x_short, y = y_short, xend = xend_short, yend = yend_short),
-    arrow = arrow(length = unit(0.25, "cm"), type = "closed", angle = 25),
-    alpha = 0.8, colour = "grey20", linewidth = 1
-  ) +
-  ggrepel::geom_label_repel(
-    data = party_trajectory_increased,
-    aes(x = x_jit, y = populism, label = gsub("-", "\u00ad", party_name, fixed = TRUE)),
-    nudge_y          = party_trajectory_increased$nudge_direction * 0.5,
-    box.padding      = 0.6,
-    label.padding    = 0.2,
-    point.padding    = 1,
-    min.segment.length = 0,
-    label.size       = 0.15,
-    segment.size     = 0.2,
-    size             = 3,
-    max.overlaps     = Inf,
-    force            = 0.5,
-    force_pull       = 1.5
-  ) +
-  geom_text(data = thresh_data,
-            aes(x = x, y = y, label = label),
-            hjust = 0.1, vjust = -0.5,
-            color = "black", size = 4.5) +
-  geom_label(data = corr_df_increased,
-             aes(x = 0.02, y = 7.25, label = label),
-             parse = TRUE,
-             hjust = 0, vjust = 1, size = 4.5,
-             fill = "white", colour = "black",
-             label.padding = unit(0.2, "lines")) +
-  facet_wrap(~ left_right, nrow = 1) +
-  scale_size_continuous(name = "Seat Share", breaks = c(5, 15, 25, 35), range = c(2, 8)) +
-  scale_fill_gradient2(
-    name = "Left–Right", low = "red", mid = "white", high = "black",
-    breaks = c(min(party_trajectory$left_right_general, na.rm = TRUE),
-               max(party_trajectory$left_right_general, na.rm = TRUE)),
-    labels = c("far left", "far right")
-  ) +
-  scale_shape_manual(name = "Time Point",
-                     values = c("First entry" = 24, "Last entry" = 21)) +
-  labs(
-    x = "Party Personalization (V\u00adParty)",
-    y = "Populism Goertz Index (V\u00adParty)",
-    title = "Centralized Personalization and Increase in Populism"
-  ) +
-  scale_x_continuous(breaks = 0:4) +
-  scale_y_continuous(breaks = 0:5) +
-  coord_cartesian(xlim = c(0, 4.2), ylim = c(0, 7.3)) +
-  jtools::theme_apa(legend.use.title = TRUE,
-                    legend.font.size = 12,
-                    facet.title.size = 14,
-                    y.font.size = 13, x.font.size = 13) +
-  theme(
-    legend.position = "bottom",
-    plot.title      = element_text(size = 20, hjust = 0.5, face = "bold"),
-    axis.title.x    = element_text(size = 15),
-    axis.title.y    = element_text(size = 15),
-    axis.text.x     = element_text(size = 12),
-    axis.text.y     = element_text(size = 12),
-    legend.box      = "horizontal",
-    complete        = FALSE
-  ) +
-  guides(
-    size  = guide_legend(order = 1, nrow = 1, override.aes = list(shape = 21, fill = "white")),  # mapped sizes, open circles as in Figure 1
-    fill  = guide_colorbar(order = 2),
-    shape = guide_legend(order = 3, nrow = 1, override.aes = list(size = 5))
-  )
-
-ggsave(fig_path("Intra_Party_Personalization_increase"),
-       plot = plot_increased,
+## ---- Figure 2: parties whose populism increased -----------------------------
+fig2_points <- trajectories %>%
+  group_by(v2paid) %>%
+  filter(populism[timepoint == "last"] > populism[timepoint == "first"]) %>%
+  ungroup()
+fig2_r <- panel_r(fig2_points)
+figure2 <- trajectory_plot(fig2_points, filter(arrow_data, yend > y), fig2_r,
+                           "Centralized Personalization and Increase in Populism")
+ggsave(fig_path("Intra_Party_Personalization_increase"), plot = figure2,
        width = 14, height = 7, units = "in")
 embed_fonts_pdf(fig_path("Intra_Party_Personalization_increase"))
-message("[04_graphs_intra_party] Wrote ", fig_path("Intra_Party_Personalization_increase"))
+message("Figure 2 written to ", fig_path("Intra_Party_Personalization_increase"))
 
-## ============================================================================
-## Figure 3: Intra-Party Personalization (populism decrease)
-## ============================================================================
-
-party_trajectory_decreased <- party_trajectory %>%
-  dplyr::group_by(v2paid) %>%
-  dplyr::filter(populism[timepoint == "last"] < populism[timepoint == "first"]) %>%
-  dplyr::ungroup()
-
-segments_df_decreased <- segments_df %>% dplyr::filter(yend < y)
-
-plot_decreased <- ggplot() +
-  geom_hline(yintercept = 1, linetype = "longdash") +
-  geom_point(
-    data = party_trajectory_decreased %>% dplyr::filter(timepoint == "first"),
-    aes(x = x_jit, y = populism, size = v2paseatshare, fill = left_right_general, shape = "First entry"),
-    stroke = 0.5
-  ) +
-  geom_point(
-    data = party_trajectory_decreased %>% dplyr::filter(timepoint == "last"),
-    aes(x = x_jit, y = populism, size = v2paseatshare, fill = left_right_general, shape = "Last entry"),
-    stroke = 0.5
-  ) +
-  geom_segment(
-    data = segments_df_decreased,
-    aes(x = x_short, y = y_short, xend = xend_short, yend = yend_short),
-    arrow = arrow(length = unit(0.25, "cm"), type = "closed", angle = 25),
-    alpha = 0.8, colour = "grey20", linewidth = 1
-  ) +
-  ggrepel::geom_label_repel(
-    data = party_trajectory_decreased,
-    aes(x = x_jit, y = populism, label = gsub("-", "\u00ad", party_name, fixed = TRUE)),
-    nudge_y          = party_trajectory_decreased$nudge_direction * 0.5,
-    box.padding      = 0.6,
-    label.padding    = 0.2,
-    point.padding    = 1,
-    min.segment.length = 0,
-    label.size       = 0.15,
-    segment.size     = 0.2,
-    size             = 3,
-    max.overlaps     = Inf,
-    force            = 0.5,
-    force_pull       = 1.5
-  ) +
-  geom_text(data = thresh_data,
-            aes(x = x, y = y, label = label),
-            hjust = 0.1, vjust = -0.5,
-            color = "black", size = 4.5) +
-  geom_label(data = corr_df_decreased,
-             aes(x = 0.02, y = 7.25, label = label),
-             parse = TRUE,
-             hjust = 0, vjust = 1, size = 4.5,
-             fill = "white", colour = "black",
-             label.padding = unit(0.2, "lines")) +
-  facet_wrap(~ left_right, nrow = 1) +
-  scale_size_continuous(name = "Seat Share", breaks = c(5, 15, 25, 35), range = c(2, 8)) +
-  scale_fill_gradient2(
-    name = "Left–Right", low = "red", mid = "white", high = "black",
-    breaks = c(min(party_trajectory$left_right_general, na.rm = TRUE),
-               max(party_trajectory$left_right_general, na.rm = TRUE)),
-    labels = c("far left", "far right")
-  ) +
-  scale_shape_manual(name = "Time Point",
-                     values = c("First entry" = 24, "Last entry" = 21)) +
-  labs(
-    x = "Party Personalization (V\u00adParty)",
-    y = "Populism Goertz Index (V\u00adParty)",
-    title = "Centralized Personalization and Decrease in Populism"
-  ) +
-  scale_x_continuous(breaks = 0:4) +
-  scale_y_continuous(breaks = 0:5) +
-  coord_cartesian(xlim = c(0, 4.2), ylim = c(0, 7.3)) +
-  jtools::theme_apa(legend.use.title = TRUE,
-                    legend.font.size = 12,
-                    facet.title.size = 14,
-                    y.font.size = 13, x.font.size = 13) +
-  theme(
-    legend.position = "bottom",
-    plot.title      = element_text(size = 20, hjust = 0.5, face = "bold"),
-    axis.title.x    = element_text(size = 15),
-    axis.title.y    = element_text(size = 15),
-    axis.text.x     = element_text(size = 12),
-    axis.text.y     = element_text(size = 12),
-    legend.box      = "horizontal",
-    complete        = FALSE
-  ) +
-  guides(
-    size  = guide_legend(order = 1, nrow = 1, override.aes = list(shape = 21, fill = "white")),  # mapped sizes, open circles as in Figure 1
-    fill  = guide_colorbar(order = 2),
-    shape = guide_legend(order = 3, nrow = 1, override.aes = list(size = 5))
-  )
-
-ggsave(fig_path("Intra_Party_Personalization_decrease"),
-       plot = plot_decreased,
+## ---- Figure 4: parties whose populism decreased -----------------------------
+fig4_points <- trajectories %>%
+  group_by(v2paid) %>%
+  filter(populism[timepoint == "last"] < populism[timepoint == "first"]) %>%
+  ungroup()
+fig4_r <- panel_r(fig4_points)
+figure4 <- trajectory_plot(fig4_points, filter(arrow_data, yend < y), fig4_r,
+                           "Centralized Personalization and Decrease in Populism")
+ggsave(fig_path("Intra_Party_Personalization_decrease"), plot = figure4,
        width = 14, height = 7, units = "in")
 embed_fonts_pdf(fig_path("Intra_Party_Personalization_decrease"))
-message("[04_graphs_intra_party] Wrote ", fig_path("Intra_Party_Personalization_decrease"))
+message("Figure 4 written to ", fig_path("Intra_Party_Personalization_decrease"))
 
 
 ## =============================================================================
-## Figure 3: Average adjusted predictions (models 2 and 4 of Table 2)
+## Figure 3: average adjusted predictions (Table 2, Models 2 and 4)
 ## =============================================================================
+## Predicted populism at each level of personalism (Model 2) and personalization
+## (Model 4), averaged over the observed values of all other variables
+## (ggeffects::ggaverage), with 95% confidence intervals from the CR2 standard errors.
+personalization_sample <- make_personalization_sample(party_years)
+table2 <- fit_table2_models(party_years, personalization_sample)
 
-# Personalization subset (as built in 01)
-v_dem_country_personalization        <- base::subset(v_dem_country, v_dem_country$n_years_en > 2)
-v_dem_country_personalization$personalization <- v_dem_country_personalization$v2paind_ord
-v_dem_country_personalization$v2paid <- as.factor(v_dem_country_personalization$v2paid)
+pred_personalism     <- ggeffects::ggaverage(table2$robust$model2,
+                                             terms = "v2paind_ord [0,1,2,3,4]")
+pred_personalization <- ggeffects::ggaverage(table2$robust$model4,
+                                             terms = "personalization [0,1,2,3,4]")
 
-v_dem_country_personalization_lagged <- v_dem_country_personalization %>%
-  dplyr::group_by(v2paid) %>%
-  dplyr::arrange(year, .by_group = TRUE) %>%
-  dplyr::mutate(
-    personalization_lag = dplyr::lag(personalization),
-    populism_lag        = dplyr::lag(populism)
-  ) %>%
-  dplyr::ungroup()
-
-# Model 1: Base Personalism (country and election-year FE)
-model1        <- lm(populism ~ as.factor(v2paind_ord) + as.factor(year) + country, data = v_dem_country)
-model1_robust <- lm_robust(populism ~ as.factor(v2paind_ord) + as.factor(year) + country,
-                           data = v_dem_country, clusters = v2paid, se_type = "CR2")
-
-# Model 2: Personalism with controls
-model2        <- lm(populism ~ as.factor(v2paind_ord) + left_right_cult + v2pariglef_ord_centered +
-                      v2paseatshare + total_populist_shares_without_party + pop_government_self +
-                      party_in_gov + as.factor(year) + country,
-                    data = v_dem_country)
-model2_robust <- lm_robust(populism ~ as.factor(v2paind_ord) + left_right_cult + v2pariglef_ord_centered +
-                             v2paseatshare + total_populist_shares_without_party + pop_government_self +
-                             party_in_gov + as.factor(year) + country,
-                           data = v_dem_country, clusters = v2paid, se_type = "CR2")
-
-# Models 1-2 with CR2 standard errors clustered by country (Table A4)
-model1_country_cr2 <- lm_robust(populism ~ as.factor(v2paind_ord) + as.factor(year) + country,
-                                data = v_dem_country, clusters = country, se_type = "CR2")
-model2_country_cr2 <- lm_robust(populism ~ as.factor(v2paind_ord) + left_right_cult + v2pariglef_ord_centered +
-                                  v2paseatshare + total_populist_shares_without_party + pop_government_self +
-                                  party_in_gov + as.factor(year) + country,
-                                data = v_dem_country, clusters = country, se_type = "CR2")
-
-# Model 3: Base Personalization (party FE)
-model3        <- lm(populism ~ as.factor(personalization) + v2paid,
-                    data = v_dem_country_personalization_lagged)
-model3_robust <- lm_robust(populism ~ as.factor(personalization) + v2paid,
-                           data = v_dem_country_personalization_lagged, clusters = v2paid, se_type = "CR2")
-
-# Model 4: Personalization with controls (party FE)
-model4        <- lm(populism ~ as.factor(personalization) + left_right_cult +
-                      v2pariglef_ord_centered + v2paseatshare + total_populist_shares_without_party +
-                      pop_government_self + party_in_gov + v2paid,
-                    data = v_dem_country_personalization_lagged)
-model4_robust <- lm_robust(populism ~ as.factor(personalization) + left_right_cult +
-                             v2pariglef_ord_centered + v2paseatshare + total_populist_shares_without_party +
-                             pop_government_self + party_in_gov + v2paid,
-                           data = v_dem_country_personalization_lagged, clusters = v2paid, se_type = "CR2")
-
-# Reverse-direction models (used for Table A10 beta-standardization)
-model5_robust <- lm_robust(personalization ~ populism + v2paid,
-                           data = v_dem_country_personalization_lagged, clusters = v2paid, se_type = "CR2")
-model6        <- lm(personalization ~ populism + left_right_cult + v2pariglef_ord_centered +
-                      v2paseatshare + total_populist_shares_without_party + pop_government_self +
-                      party_in_gov + v2paid,
-                    data = v_dem_country_personalization_lagged)
-model6_robust <- lm_robust(personalization ~ populism + left_right_cult + v2pariglef_ord_centered +
-                             v2paseatshare + total_populist_shares_without_party + pop_government_self +
-                             party_in_gov + v2paid,
-                           data = v_dem_country_personalization_lagged, clusters = v2paid, se_type = "CR2")
-model7_robust <- lm_robust(personalization ~ populism + populism_lag + left_right_cult + v2pariglef_ord_centered +
-                             v2paseatshare + total_populist_shares_without_party + pop_government_self +
-                             party_in_gov + v2paid,
-                           data = v_dem_country_personalization_lagged, clusters = v2paid, se_type = "CR2")
-
-model8_robust <- lm_robust(populism ~ personalization + v2paid,
-                           data = v_dem_country_personalization_lagged, clusters = v2paid, se_type = "CR2")
-model9        <- lm(populism ~ personalization + left_right_cult + v2pariglef_ord_centered +
-                      v2paseatshare + total_populist_shares_without_party + pop_government_self +
-                      party_in_gov + v2paid,
-                    data = v_dem_country_personalization_lagged)
-model9_robust <- lm_robust(populism ~ personalization + left_right_cult + v2pariglef_ord_centered +
-                             v2paseatshare + total_populist_shares_without_party + pop_government_self +
-                             party_in_gov + v2paid,
-                           data = v_dem_country_personalization_lagged, clusters = v2paid, se_type = "CR2")
-model10_robust <- lm_robust(populism ~ personalization + personalization_lag + left_right_cult +
-                              v2pariglef_ord_centered + v2paseatshare + total_populist_shares_without_party +
-                              pop_government_self + party_in_gov + v2paid,
-                            data = v_dem_country_personalization_lagged, clusters = v2paid, se_type = "CR2")
-
-## Display labels shared by Table 2 and Table A4
-coef_map_main <- list(
-  "as.factor(v2paind_ord)1"             = "Personalism 1",
-  "as.factor(v2paind_ord)2"             = "Personalism 2",
-  "as.factor(v2paind_ord)3"             = "Personalism 3",
-  "as.factor(v2paind_ord)4"             = "Personalism 4$^{\\dag}$",
-  "as.factor(personalization)1"         = "Personalization 1",
-  "as.factor(personalization)2"         = "Personalization 2",
-  "as.factor(personalization)3"         = "Personalization 3",
-  "as.factor(personalization)4"         = "Personalization 4$^{\\dag}$",
-  "left_right_cult"                     = "Cultural Left-Right",
-  "v2pariglef_ord_centered"             = "Economic Left-Right",
-  "v2paseatshare"                       = "Seat Share",
-  "total_populist_shares_without_party" = "Total Pop. Seat Share",
-  "pop_government_self"                 = "Populists in Government",
-  "party_in_gov"                        = "Party in Government",
-  "year_centered"                       = "Year",
-  "(Intercept)"                         = "(Intercept)"
-)
-
-ames_theme <- theme_classic() +
+prediction_theme <- theme_classic() +
   theme(
     axis.text       = element_text(size = 13),
     axis.title.x    = element_text(size = 13),
@@ -810,39 +513,30 @@ ames_theme <- theme_classic() +
     strip.background = element_rect(fill = "#EEEEEE")
   )
 
-dat_personalism <- ggeffects::ggaverage(model2_robust, terms = "v2paind_ord [0,1,2,3,4]")
-plot_personalism <- plot(dat_personalism, facets = FALSE, connect_lines = TRUE) +
-  scale_x_continuous(
-    labels = c("0", "1", "2", "3", "Personal\nParty"),
-    breaks = c(0, 1, 2, 3, 4),
-    expand = c(0.000001, 0.25)
-  ) +
-  ames_theme +
-  ylab("Predicted Populist Rhetoric") +
-  coord_cartesian(ylim = c(0, 4)) +
-  xlab("Personalism") +
-  scale_y_continuous(expand = c(0.001, 0.001))
+# Axes and theme of both panels; level 4 is labelled "Personal Party"
+prediction_panel <- function(base_plot, x_title) {
+  base_plot +
+    scale_x_continuous(
+      labels = c("0", "1", "2", "3", "Personal\nParty"),
+      breaks = c(0, 1, 2, 3, 4),
+      expand = c(0.000001, 0.25)
+    ) +
+    prediction_theme +
+    ylab("Predicted Populist Rhetoric") +
+    coord_cartesian(ylim = c(0, 4)) +
+    xlab(x_title) +
+    scale_y_continuous(expand = c(0.001, 0.001))
+}
+fig3_personalism     <- prediction_panel(
+  plot(pred_personalism, facets = FALSE, connect_lines = TRUE), "Personalism")
+fig3_personalization <- prediction_panel(
+  plot(pred_personalization, connect_lines = TRUE), "Personalization")
 
-dat_personalization <- ggeffects::ggaverage(model4_robust, terms = "personalization [0,1,2,3,4]")
-plot_personalization <- plot(dat_personalization, connect_lines = TRUE) +
-  scale_x_continuous(
-    labels = c("0", "1", "2", "3", "Personal\nParty"),
-    breaks = c(0, 1, 2, 3, 4),
-    expand = c(0.000001, 0.25)
-  ) +
-  ames_theme +
-  ylab("Predicted Populist Rhetoric") +
-  coord_cartesian(ylim = c(0, 4)) +
-  xlab("Personalization") +
-  scale_y_continuous(expand = c(0.001, 0.001))
-
-ames <- ggpubr::ggarrange(plot_personalism, plot_personalization, nrow = 1, common.legend = TRUE)
-ames_annot <- ggpubr::annotate_figure(
-  ames,
+figure3 <- ggpubr::annotate_figure(
+  ggpubr::ggarrange(fig3_personalism, fig3_personalization, nrow = 1, common.legend = TRUE),
   top = ggpubr::text_grob("Predictions of Populist Rhetoric",
                           color = "black", face = "bold", size = 14)
 )
-
-ggsave(fig_path("AMEs"), plot = ames_annot, width = 13, height = 5, units = "in")
+ggsave(fig_path("AMEs"), plot = figure3, width = 13, height = 5, units = "in")
 embed_fonts_pdf(fig_path("AMEs"))
-message("[05_analysis_main] Wrote ", fig_path("AMEs"))
+message("Figure 3 written to ", fig_path("AMEs"))
